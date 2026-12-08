@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#26216d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Portrettlab — tren og gjenkjenn</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/face-api.js"></script>
+  <script defer src="matcher.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand"><img src="icon.svg" alt="" width="39" height="39"> Portrettlab</div>
+      <span class="local"><span aria-hidden="true"></span> Lokalt på enheten</span>
+    </header>
+    <main>
+      <div class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="eyebrow" id="hero-kicker">01 / Tren nettverket</p>
+          <h1 id="hero-title">Lær inn<br>et ansikt.</h1>
+          <p id="hero-lead">Bruk flere bilder av samme person. Gjenta for hver person appen skal kjenne igjen.</p>
+        </div>
+        <svg class="viewfinder" viewBox="0 0 160 180" fill="none" aria-hidden="true">
+          <path d="M22 59V32h27m62 0h27v27M22 121v27h27m62 0h27v-27" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M82 52c-19 0-31 14-31 35 0 23 14 44 30 44s29-21 29-44c0-21-11-35-28-35Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M63 84h8m19 0h8m-21 14 4-10m-9 22c6 5 12 5 18 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M34 94h92" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/>
+          <path d="M78 13h4M78 167h4M7 88v4m146-4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <nav class="modes" aria-label="Funksjoner">
+        <div role="tablist" aria-label="Funksjoner" id="modes">
+          <button type="button" role="tab" id="tab-train" aria-controls="train" aria-selected="true"><span>01</span> Tren nettverket</button>
+          <button type="button" role="tab" id="tab-rec" aria-controls="recognize" aria-selected="false" tabindex="-1"><span>02</span> Gjenkjenn</button>
+        </div>
+      </nav>
+      <section class="card" id="train" role="tabpanel" aria-labelledby="tab-train">
+        <div class="section-head">
+          <div><p class="eyebrow">Treningsbilder</p><h2 id="train-title">Legg til en person</h2></div>
+          <button type="button" class="text-button" id="cancel-edit" hidden>Ny person</button>
+        </div>
+        <form id="train-form">
+          <fieldset id="train-fields">
+            <label for="person-name">Navn eller kallenavn</label>
+            <input type="text" id="person-name" maxlength="48" autocomplete="off" placeholder="F.eks. Nora" required>
+            <label class="check"><input type="checkbox" id="train-consent" required><span>Personen har sagt ja til at jeg bruker bildene til ansiktsgjenkjenning.</span></label>
+            <div class="intake">
+              <p class="counter" id="sample-count">0 av minst 3 bilder</p>
+              <progress id="sample-progress" value="0" max="3" aria-labelledby="sample-count"></progress>
+              <p class="hint">Én person per bilde. Prøv ulik vinkel og belysning. Ta ett bilde om gangen, eller velg flere fra biblioteket.</p>
+              <div class="actions">
+                <button type="button" class="secondary" id="train-take" disabled>Ta bilde</button>
+                <button type="button" class="secondary" id="train-pick" disabled>Velg bilder</button>
+              </div>
+            </div>
+            <p class="message" id="train-message" role="status" hidden></p>
+            <div class="actions train-end">
+              <button type="submit" class="primary" id="train-submit" disabled>Tren og lagre</button>
+              <button type="button" class="text-button" id="clear-samples" hidden>Fjern nye bilder</button>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+      <section class="card" id="recognize" role="tabpanel" aria-labelledby="tab-rec" hidden>
+        <div class="section-head"><div><p class="eyebrow">Enkeltbilde eller gruppebilde</p><h2>Velg et bilde</h2></div></div>
+        <p class="hint">Sørg for at ansiktene er godt belyst og store nok på bildet.</p>
+        <p class="message" id="no-profiles">Legg til minst én person i <button class="inline-button" type="button" id="go-train">Tren nettverket</button> først.</p>
+        <fieldset id="rec-fields" disabled>
+          <label class="check"><input type="checkbox" id="rec-consent"><span>Alle på bildet har sagt ja til å bli gjenkjent.</span></label>
+          <div class="actions">
+            <button type="button" class="primary" id="rec-take" disabled>Ta bilde</button>
+            <button type="button" class="secondary" id="rec-pick" disabled>Velg bilde</button>
+          </div>
+        </fieldset>
+        <p class="message" id="rec-message" role="status" hidden></p>
+        <section class="results" id="results" aria-labelledby="results-title" hidden>
+          <div class="section-head"><h3 id="results-title">Ansikter i bildet</h3><button type="button" class="text-button" id="clear-result">Fjern bildet</button></div>
+          <canvas id="preview" role="img" aria-describedby="results-guide"></canvas>
+          <p class="hint" id="results-guide">Numrene i bildet viser hvilket ansikt du bekrefter i listen.</p>
+          <ol class="results-list" id="faces"></ol>
+        </section>
+      </section>
+      <section class="card people" aria-labelledby="people-title">
+        <div class="section-head"><div><p class="eyebrow">Lagret på enheten</p><h2 id="people-title">Personer</h2></div><span id="people-count" class="count-pill">0</span></div>
+        <p class="hint" id="people-empty">Ingen personer ennå. Legg til en person for å komme i gang.</p>
+        <ul class="people-list" id="people-list"></ul>
+        <button type="button" class="text-button danger" id="delete-all" hidden>Slett alle personer</button>
+        <p class="message" id="people-message" role="status" hidden></p>
+      </section>
+      <div class="footer">
+        <details>
+          <summary>Personvern og bruk på iPhone</summary>
+          <p>Bildene behandles på enheten og lastes ikke opp. Appen lagrer navn og matematiske ansiktsprofiler, ikke bilder. Ansiktsprofiler er biometriske data. Du kan slette dem her. Bilder du selv lagrer i Bilder, slettes ikke av appen.</p>
+          <p>Bruk bare appen med samtykke. Den kan gjette feil og kan overse ansikter. Ikke bruk den til adgangskontroll eller sikker identifisering.</p>
+          <p>Åpne appen i Safari. Velg <strong>Del → Legg til på Hjem-skjerm</strong> hvis du vil ha et appikon. Gjør dette før du legger til personer, fordi Hjem-skjerm-appen kan ha eget lager.</p>
+        </details>
+        <p class="device-status" id="device-status" role="status">Modellen lastes første gang du velger et bilde.</p>
+      </div>
+    </main>
+  </div>
+  <input type="file" id="train-camera" accept="image/*" capture="environment" hidden>
+  <input type="file" id="train-gallery" accept="image/*" multiple hidden>
+  <input type="file" id="rec-camera" accept="image/*" capture="environment" hidden>
+  <input type="file" id="rec-gallery" accept="image/*" hidden>
+  <noscript><p class="no-js">Slå på JavaScript i Safari for å bruke Portrettlab.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Portrettlab",
+  "short_name": "Portrettlab",
+  "description": "Tren og gjenkjenn ansikter fra bilder, lokalt på enheten.",
+  "lang": "nb",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#26216d",
+  "background_color": "#f4f2fb",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
